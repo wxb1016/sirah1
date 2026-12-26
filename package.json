@@ -1,0 +1,18 @@
+{
+  "name": "sirah-nabi-muhammad-saw",
+  "version": "1.0.0",
+  "description": "Aplikasi Pendidikan Islam HTML5 — 30 Flashcard Bergambar Dwi Bahasa Biodata & 10 Bab Sirah Nabi Muhammad SAW (Capacitor 6)",
+  "main": "index.html",
+  "scripts": {
+    "build": "echo 'Static HTML5 ready in www/'",
+    "cap:init": "npx cap init 'Sirah Nabi SAW' 'com.pendidikanislam.sirah3d' --web-dir www",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
