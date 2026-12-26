@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sirah Nabi Muhammad SAW — 30 Flashcard 3D Dwi Bahasa</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #059669;
+      --accent-2: #0d9488;
+      --shadow: 0 18px 40px -16px rgba(15, 23, 42, 0.16);
+    }
+    html.dark {
+      --bg: #0b1220;
+      --surface: #131c2e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #253147;
+      --shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.45);
+    }
+    html.udl-dyslexia body { letter-spacing: 0.045em; word-spacing: 0.14em; line-height: 1.75; }
+    html.udl-lg { font-size: 18px; }
+    html.udl-hc body { filter: contrast(1.12); }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    canvas#bgCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .nav-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; white-space: nowrap; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    button.active, button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.warn { background: #e11d48; border-color: #e11d48; color: #fff; }
+    button.teal { background: #0d9488; border-color: #0d9488; color: #fff; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    .udl-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 14px;
+      background: var(--surface); margin-bottom: 16px; font-size: 0.82rem;
+    }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+    .chips button { white-space: nowrap; flex-shrink: 0; font-size: 0.8rem; }
+    .carousel-scene {
+      perspective: 1400px;
+      position: relative;
+      height: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+    .card-slot {
+      position: absolute;
+      width: min(90%, 420px);
+      height: 425px;
+      transition: transform 0.55s cubic-bezier(0.16,1,0.3,1), opacity 0.45s ease;
+      perspective: 1200px;
+      cursor: pointer;
+    }
+    .flip-inner {
+      position: relative; width: 100%; height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.16,1,0.3,1);
+    }
+    .flip-inner.flipped { transform: rotateY(180deg); }
+    .face {
+      position: absolute; inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      overflow-y: auto;
+    }
+    .face.back { transform: rotateY(180deg); }
+    .art-banner {
+      height: 150px; border-radius: 14px; color: #fff; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: linear-gradient(135deg, #059669, #0f766e);
+    }
+    .arabic { font-family: Georgia, serif; font-size: 1.25rem; color: #fde68a; }
+    .meta { font-size: 0.78rem; color: var(--muted); }
+    .title { font-size: 1.2rem; font-weight: 700; margin: 6px 0; line-height: 1.3; }
+    .desc { font-size: 0.92rem; line-height: 1.55; margin: 6px 0; }
+    .lesson-box {
+      padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); font-size: 0.85rem; margin-top: 10px;
+    }
+    .controls {
+      max-width: 760px; margin: 12px auto 0; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .progress { height: 8px; border-radius: 99px; background: var(--border); overflow: hidden; margin-top: 10px; width: 100%; }
+    .progress > div { height: 100%; background: var(--accent); width: 0%; transition: width 0.1s linear; }
+    .nav-arrow {
+      position: absolute; z-index: 40; width: 44px; height: 44px; border-radius: 99px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+      box-shadow: var(--shadow);
+    }
+    .nav-arrow.left { left: 6px; }
+    .nav-arrow.right { right: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; box-shadow: var(--shadow);
+    }
+    .quiz-opt {
+      width: 100%; text-align: left; padding: 12px 14px; margin-top: 8px;
+      border-radius: 12px; font-weight: 500;
+    }
+    .quiz-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .quiz-opt.wrong { background: #ffe4e6; border-color: #e11d48; color: #881337; }
+    .hidden { display: none !important; }
+    @media (max-width: 640px) { .side-card { display: none; } }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">Sirah Nabi Muhammad SAW</div>
+      <div class="tabs">
+        <button id="tab-cards" class="active" onclick="showView('cards')">Kad 3D</button>
+        <button id="tab-biodata" onclick="showView('biodata')">Biodata</button>
+        <button id="tab-quiz" onclick="showView('quiz')">Kuiz & Graf Donat</button>
+      </div>
+      <button class="primary" id="btnAutoTop" onclick="toggleAuto()">Menu Auto</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="udl-bar">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <strong>Bahasa:</strong>
+        <button onclick="setLang('bm')" id="lang-bm" class="active">BM</button>
+        <button onclick="setLang('en')" id="lang-en">EN</button>
+        <button onclick="setLang('dual')" id="lang-dual">BM+EN</button>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <button onclick="document.documentElement.classList.toggle('udl-lg')">Teks Besar</button>
+        <button onclick="document.documentElement.classList.toggle('udl-dyslexia')">UDL Disleksia</button>
+        <button onclick="document.documentElement.classList.toggle('dark')">Mod Gelap</button>
+      </div>
+    </div>
+
+    <section id="view-cards">
+      <div class="chips" id="chapterChips"></div>
+      <div class="carousel-scene" id="carouselStage">
+        <button class="nav-arrow left" onclick="moveCard(-1)">&#8249;</button>
+        <div id="carouselSlots"></div>
+        <button class="nav-arrow right" onclick="moveCard(1)">&#8250;</button>
+      </div>
+      <div class="controls">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button onclick="flipCurrent()">Pusing Kad</button>
+          <button class="teal" onclick="speakCurrent()">Dengar Audio</button>
+          <button onclick="stopSpeak()">Henti</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="meta" id="cardCounter">1 / 30</span>
+          <button class="primary" id="btnAutoMain" onclick="toggleAuto()">Auto Mula</button>
+        </div>
+        <div class="progress hidden" id="autoProgWrap"><div id="autoProgBar"></div></div>
+      </div>
+    </section>
+
+    <section id="view-biodata" class="hidden">
+      <div class="panel" style="margin-bottom:16px;">
+        <h2 style="margin:0 0 6px;">Biodata Nabi Muhammad SAW</h2>
+        <p class="meta" style="margin:0;">10 Bab Sirah · 30 Kad Imbas Dwi Bahasa · Universal Design for Learning</p>
+      </div>
+      <div class="grid" id="biodataGrid"></div>
+    </section>
+
+    <section id="view-quiz" class="hidden">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;">
+        <div class="panel" id="quizBox"></div>
+        <div class="panel" style="text-align:center;">
+          <h3 style="margin-top:0;">Graf Donat Markah</h3>
+          <div id="donutMount"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DATA = {"biodata":[{"id":"name","label":{"bm":"Nama Penuh","en":"Full Name"},"value":{"bm":"Muhammad bin Abdullah bin Abdul Muttalib bin Hashim","en":"Muhammad ibn Abdullah ibn Abdul Muttalib ibn Hashim"},"arabic":"مُحَمَّدُ بْنُ عَبْدِ اللَّهِ ﷺ","accentHex":"#059669"},{"id":"birth","label":{"bm":"Tarikh & Tahun Kelahiran","en":"Date & Year of Birth"},"value":{"bm":"12 Rabiulawal, Tahun Gajah (570 Masihi)","en":"12 Rabiulawal, Year of the Elephant (570 CE)"},"note":{"bm":"Hari Isnin waktu subuh","en":"Monday morning at dawn"},"accentHex":"#2563EB"},{"id":"birthplace","label":{"bm":"Tempat Kelahiran","en":"Place of Birth"},"value":{"bm":"Kota Makkah Al-Mukarramah","en":"Makkah Al-Mukarramah"},"note":{"bm":"Perkampungan Bani Hashim","en":"Quarter of Banu Hashim"},"accentHex":"#D97706"},{"id":"parents","label":{"bm":"Bapa & Ibu","en":"Father & Mother"},"value":{"bm":"Abdullah bin Abdul Muttalib & Aminah binti Wahab","en":"Abdullah ibn Abdul Muttalib & Aminah bint Wahb"},"note":{"bm":"Ibu susuan: Halimah As-Sa'diyah","en":"Wet nurse: Halimah As-Sa'diyah"},"accentHex":"#0D9488"},{"id":"guardians","label":{"bm":"Penjaga Utama","en":"Early Guardians"},"value":{"bm":"Datuk Abdul Muttalib & bapa saudara Abu Talib","en":"Grandfather Abdul Muttalib & uncle Abu Talib"},"accentHex":"#4F46E5"},{"id":"title","label":{"bm":"Gelaran Mulia","en":"Noble Title"},"value":{"bm":"Al-Amin (Yang Amanah & Dipercayai)","en":"Al-Amin (The Trustworthy)"},"arabic":"الأَمِينُ","accentHex":"#B45309"},{"id":"prophethood","label":{"bm":"Umur Diangkat Rasul","en":"Age at Prophethood"},"value":{"bm":"40 tahun (di Gua Hira, 610 Masihi)","en":"40 years old (Cave of Hira, 610 CE)"},"note":{"bm":"Wahyu pertama: Surah Al-Alaq 1–5","en":"First revelation: Surah Al-Alaq 1–5"},"accentHex":"#7C3AED"},{"id":"family","label":{"bm":"Isteri Pertama & Zuriat","en":"First Wife & Children"},"value":{"bm":"Saidatina Khadijah RA · 7 orang cahaya mata","en":"Sayyidah Khadijah RA · 7 children"},"note":{"bm":"Al-Qasim, Abdullah, Ibrahim, Zainab, Ruqayyah, Ummu Kalthum, Fatimah","en":"Al-Qasim, Abdullah, Ibrahim, Zainab, Ruqayyah, Umm Kulthum, Fatimah"},"accentHex":"#E11D48"},{"id":"wafat","label":{"bm":"Kewafatan & Umur","en":"Passing & Age"},"value":{"bm":"12 Rabiulawal 11 Hijrah (632 Masihi) · 63 tahun","en":"12 Rabiulawal 11 AH (632 CE) · 63 years old"},"note":{"bm":"Dimakamkan di Masjid Nabawi, Madinah","en":"Buried at Masjid Nabawi, Madinah"},"accentHex":"#15803D"}],"chapters":[{"id":1,"title":{"bm":"Bab 1: Kelahiran & Zaman Kanak-Kanak","en":"Ch 1: Birth & Childhood"},"shortTitle":{"bm":"Bab 1: Kelahiran","en":"Ch 1: Birth"},"era":{"bm":"570 – 582 M","en":"570 – 582 CE"},"accentHex":"#059669"},{"id":2,"title":{"bm":"Bab 2: Zaman Remaja & Dewasa Sebelum Kenabian","en":"Ch 2: Youth & Adulthood Before Prophethood"},"shortTitle":{"bm":"Bab 2: Remaja","en":"Ch 2: Youth"},"era":{"bm":"582 – 609 M","en":"582 – 609 CE"},"accentHex":"#2563EB"},{"id":3,"title":{"bm":"Bab 3: Permulaan Wahyu & Dakwah Rahsia","en":"Ch 3: First Revelation & Secret Da'wah"},"shortTitle":{"bm":"Bab 3: Wahyu","en":"Ch 3: Revelation"},"era":{"bm":"610 – 613 M","en":"610 – 613 CE"},"accentHex":"#D97706"},{"id":4,"title":{"bm":"Bab 4: Dakwah Terang-Terangan & Penentangan Quraisy","en":"Ch 4: Public Da'wah & Quraysh Opposition"},"shortTitle":{"bm":"Bab 4: Dakwah","en":"Ch 4: Public Call"},"era":{"bm":"613 – 615 M","en":"613 – 615 CE"},"accentHex":"#E11D48"},{"id":5,"title":{"bm":"Bab 5: Hijrah ke Habsyah & Tahun Dukacita","en":"Ch 5: Migration to Abyssinia & Year of Sorrow"},"shortTitle":{"bm":"Bab 5: Habsyah","en":"Ch 5: Abyssinia"},"era":{"bm":"615 – 619 M","en":"615 – 619 CE"},"accentHex":"#0D9488"},{"id":6,"title":{"bm":"Bab 6: Israk Mikraj & Perjanjian Aqabah","en":"Ch 6: Isra' Mi'raj & Pledges of Aqabah"},"shortTitle":{"bm":"Bab 6: Israk Mikraj","en":"Ch 6: Isra' Mi'raj"},"era":{"bm":"620 – 622 M","en":"620 – 622 CE"},"accentHex":"#4F46E5"},{"id":7,"title":{"bm":"Bab 7: Peristiwa Hijrah ke Madinah","en":"Ch 7: The Hijrah to Madinah"},"shortTitle":{"bm":"Bab 7: Hijrah","en":"Ch 7: Hijrah"},"era":{"bm":"1 Hijrah / 622 M","en":"1 AH / 622 CE"},"accentHex":"#15803D"},{"id":8,"title":{"bm":"Bab 8: Peperangan Besar (Badar, Uhud, Khandaq)","en":"Ch 8: Major Battles (Badr, Uhud, Khandaq)"},"shortTitle":{"bm":"Bab 8: Peperangan","en":"Ch 8: Battles"},"era":{"bm":"2 – 5 Hijrah","en":"2 – 5 AH"},"accentHex":"#C2410C"},{"id":9,"title":{"bm":"Bab 9: Perjanjian Hudaibiyah & Fathu Makkah","en":"Ch 9: Treaty of Hudaibiyah & Conquest of Makkah"},"shortTitle":{"bm":"Bab 9: Fathu Makkah","en":"Ch 9: Makkah"},"era":{"bm":"6 – 8 Hijrah","en":"6 – 8 AH"},"accentHex":"#7C3AED"},{"id":10,"title":{"bm":"Bab 10: Haji Wada' & Kewafatan Rasulullah SAW","en":"Ch 10: Farewell Pilgrimage & Passing of the Prophet SAW"},"shortTitle":{"bm":"Bab 10: Haji Wada'","en":"Ch 10: Farewell"},"era":{"bm":"10 – 11 Hijrah","en":"10 – 11 AH"},"accentHex":"#B45309"}],"cards":[{"id":1,"chapterId":1,"cardNumberInChapter":1,"yearTag":{"bm":"12 Rabiulawal · 570 M","en":"12 Rabiulawal · 570 CE"},"location":{"bm":"Kota Makkah","en":"Makkah"},"title":{"bm":"Kelahiran pada Tahun Gajah","en":"Birth in the Year of the Elephant"},"prompt":{"bm":"Bilakah dan di manakah Nabi Muhammad SAW dilahirkan?","en":"When and where was Prophet Muhammad SAW born?"},"fact":{"bm":"Baginda dilahirkan pada hari Isnin, 12 Rabiulawal Tahun Gajah (570 M) di Makkah. Allah menyelamatkan Kaabah daripada tentera bergajah Abrahah. Bapa baginda, Abdullah, wafat sebelum baginda lahir.","en":"He was born on Monday, 12 Rabiulawal in the Year of the Elephant (570 CE) in Makkah. Allah protected the Kaabah from Abrahah's army of elephants. His father, Abdullah, passed away before his birth."},"lesson":{"bm":"Kekuasaan Allah melindungi rumah suci-Nya dan memuliakan kelahiran Rasul terakhir.","en":"Allah's power protects His Sacred House and honours the birth of the final Messenger."},"keyword":{"bm":"Tahun Gajah","en":"Year of the Elephant"},"arabicAccent":"عَامُ الْفِيلِ"},{"id":2,"chapterId":1,"cardNumberInChapter":2,"yearTag":{"bm":"Usia 0 – 4 Tahun","en":"Age 0 – 4 Years"},"location":{"bm":"Perkampungan Bani Sa'ad","en":"Banu Sa'ad Village"},"title":{"bm":"Penyusuan Halimah As-Sa'diyah","en":"Foster Care of Halimah As-Sa'diyah"},"prompt":{"bm":"Siapakah ibu susuan yang membesarkan Baginda di kawasan desa?","en":"Who was the wet nurse who raised the Prophet in the desert countryside?"},"fact":{"bm":"Halimah As-Sa'diyah menyusukan dan memelihara Baginda di kampung Bani Sa'ad. Sejak kedatangan Baginda, keluarga Halimah dikurniakan keberkatan dan rezeki melimpah, serta Baginda menguasai bahasa Arab yang fasih.","en":"Halimah As-Sa'diyah nursed and raised him in the Banu Sa'ad valley. Her household was blessed with abundance after taking him in, and the Prophet grew up speaking eloquent Arabic."},"lesson":{"bm":"Keberkatan hadir apabila kita berbuat baik dan menyayangi anak yatim.","en":"Blessings follow kindness and caring for orphans."},"keyword":{"bm":"Bani Sa'ad","en":"Banu Sa'ad"}},{"id":3,"chapterId":1,"cardNumberInChapter":3,"yearTag":{"bm":"Usia 6 – 8 Tahun","en":"Age 6 – 8 Years"},"location":{"bm":"Abwa' & Makkah","en":"Abwa' & Makkah"},"title":{"bm":"Wafat Bonda, Datuk & Penjagaan Abu Talib","en":"Loss of Mother, Grandfather & Care of Abu Talib"},"prompt":{"bm":"Siapakah yang menjaga Rasulullah SAW selepas kewafatan ibunya dan datuknya?","en":"Who cared for Prophet Muhammad SAW after the passing of his mother and grandfather?"},"fact":{"bm":"Ketika berusia 6 tahun, ibunda Aminah wafat di Abwa'. Baginda dijaga oleh datuknya Abdul Muttalib selama 2 tahun sebelum datuknya wafat pada usia Baginda 8 tahun. Selepas itu, bapa saudara Abu Talib menjaga Baginda dengan penuh kasih.","en":"At age 6, his mother Aminah passed away at Abwa'. His grandfather Abdul Muttalib cared for him until he passed away when the Prophet was 8. Then his uncle Abu Talib lovingly raised him."},"lesson":{"bm":"Ketabahan sejak kecil membentuk jiwa pemimpin yang penyayang dan sabar.","en":"Resilience from childhood shapes a compassionate and patient leader."},"keyword":{"bm":"Yatim Piatu","en":"Orphaned"}},{"id":4,"chapterId":2,"cardNumberInChapter":1,"yearTag":{"bm":"Usia 12 – 25 Tahun","en":"Age 12 – 25 Years"},"location":{"bm":"Makkah & Syam","en":"Makkah & Sham"},"title":{"bm":"Pengembala Kambing & Pedagang Jujur","en":"Shepherd & Honest Merchant"},"prompt":{"bm":"Apakah gelaran mulia yang diberikan penduduk Makkah kepada Baginda?","en":"What noble title did the people of Makkah give to him?"},"fact":{"bm":"Semasa remaja, Baginda menggembala kambing dan kemudian berniaga hingga ke Syam. Kejujuran dan amanah Baginda membuatkan masyarakat Makkah menggelarkan Baginda \"Al-Amin\" (Yang Dipercayai).","en":"In his youth, he tended sheep and later traded as far as Sham (Syria). His honesty and trustworthiness earned him the title \"Al-Amin\" (The Trustworthy) across Makkah."},"lesson":{"bm":"Amanah dan kejujuran membina kepercayaan tinggi dalam masyarakat.","en":"Honesty and integrity earn lasting trust in any community."},"keyword":{"bm":"Al-Amin","en":"Al-Amin"},"arabicAccent":"الأَمِينُ"},{"id":5,"chapterId":2,"cardNumberInChapter":2,"yearTag":{"bm":"Usia 25 Tahun · 595 M","en":"Age 25 · 595 CE"},"location":{"bm":"Kota Makkah","en":"Makkah"},"title":{"bm":"Perkahwinan dengan Saidatina Khadijah RA","en":"Marriage to Sayyidah Khadijah RA"},"prompt":{"bm":"Mengapakah Saidatina Khadijah tertarik melamar Rasulullah SAW?","en":"Why did Sayyidah Khadijah admire and propose marriage to him?"},"fact":{"bm":"Setelah melihat akhlak mulia dan kejujuran Baginda mengurus perniagaan ke Syam melalui Maisarah, Saidatina Khadijah RA melamar Baginda. Mereka dikurniakan 6 orang cahaya mata (dan Ibrahim daripada Maria Al-Qibtiyah).","en":"After witnessing his noble character and honesty managing her trade caravan to Sham through Maysarah, Sayyidah Khadijah RA proposed marriage. She became his closest supporter and companion."},"lesson":{"bm":"Akhlak mulia lebih bernilai daripada harta dan kedudukan.","en":"Noble character holds greater value than wealth or status."},"keyword":{"bm":"Khadijah RA","en":"Khadijah RA"}},{"id":6,"chapterId":2,"cardNumberInChapter":3,"yearTag":{"bm":"Usia 35 Tahun · 605 M","en":"Age 35 · 605 CE"},"location":{"bm":"Kaabah, Makkah","en":"Kaabah, Makkah"},"title":{"bm":"Kebijaksanaan Meletakkan Hajarul Aswad","en":"Wisdom in Placing the Black Stone"},"prompt":{"bm":"Bagaimanakah Baginda meleraikan pertelingkahan kabilah Quraisy?","en":"How did he peacefully resolve the Quraysh tribal dispute?"},"fact":{"bm":"Ketika Kaabah dibina semula, kabilah Quraisy hampir bertelagah untuk meletakkan Hajarul Aswad. Baginda menghamparkan kain serban, meletakkan batu di tengah, dan meminta setiap ketua kabilah memegang penjuru kain sebelum Baginda meletakkannya.","en":"During the rebuilding of the Kaabah, tribes nearly clashed over who would place the Black Stone. He spread his cloak, placed the stone in the center, and had every tribal leader lift a corner together before placing it."},"lesson":{"bm":"Pemimpin bijaksana menyatukan masyarakat dengan keadilan dan permuafakatan.","en":"Wise leadership unites people through fairness and consultation."},"keyword":{"bm":"Hajarul Aswad","en":"Black Stone"}},{"id":7,"chapterId":3,"cardNumberInChapter":1,"yearTag":{"bm":"17 Ramadan · 610 M","en":"17 Ramadan · 610 CE"},"location":{"bm":"Gua Hira, Jabal Nur","en":"Cave of Hira, Jabal Nur"},"title":{"bm":"Wahyu Pertama: Iqra'","en":"First Revelation: Iqra'"},"prompt":{"bm":"Apakah surah dan ayat pertama yang diturunkan oleh Malaikat Jibril?","en":"Which surah and verses were first revealed by Angel Jibril?"},"fact":{"bm":"Pada usia 40 tahun ketika bertahannus di Gua Hira, Malaikat Jibril menyampaikan wahyu pertama iaitu Surah Al-Alaq ayat 1 hingga 5 yang dimulakan dengan perintah \"Iqra'\" (Bacalah). Peristiwa ini menandakan bermulanya kenabian.","en":"At age 40 while reflecting in the Cave of Hira, Angel Jibril delivered the first revelation: Surah Al-Alaq verses 1–5, beginning with \"Iqra'\" (Read). This marked the beginning of Prophethood."},"lesson":{"bm":"Ilmu pengetahuan dan membaca adalah asas tamadun dan keimanan.","en":"Seeking knowledge and reading are foundations of faith and civilization."},"keyword":{"bm":"Surah Al-Alaq","en":"Surah Al-Alaq"},"arabicAccent":"اقْرَأْ بِاسْمِ رَبِّكَ"},{"id":8,"chapterId":3,"cardNumberInChapter":2,"yearTag":{"bm":"610 M","en":"610 CE"},"location":{"bm":"Rumah Khadijah, Makkah","en":"Home of Khadijah, Makkah"},"title":{"bm":"Dukungan Khadijah & Waraqah bin Naufal","en":"Support of Khadijah & Waraqah ibn Nawfal"},"prompt":{"bm":"Siapakah yang menenangkan Baginda selepas menerima wahyu pertama?","en":"Who comforted the Prophet after he returned from Cave of Hira?"},"fact":{"bm":"Baginda pulang dalam keadaan menggigil. Saidatina Khadijah RA menenangkan Baginda dengan kata-kata penuh keyakinan, lalu membawa Baginda bertemu Waraqah bin Naufal yang mengesahkan itu ialah Jibril seperti yang datang kepada Nabi Musa AS.","en":"He returned trembling. Sayyidah Khadijah RA reassured him with loving words and brought him to Waraqah ibn Nawfal, who confirmed that the angel was Jibril, the same angel sent to Prophet Musa AS."},"lesson":{"bm":"Kata-kata semangat dan sokongan keluarga menguatkan langkah dalam kebenaran.","en":"Encouraging words and family support strengthen courage for truth."},"keyword":{"bm":"Waraqah","en":"Waraqah"}},{"id":9,"chapterId":3,"cardNumberInChapter":3,"yearTag":{"bm":"3 Tahun Pertama","en":"First 3 Years"},"location":{"bm":"Darul Arqam, Makkah","en":"Darul Arqam, Makkah"},"title":{"bm":"Dakwah Rahsia & As-Sabiqun Al-Awwalun","en":"Secret Da'wah & First Believers"},"prompt":{"bm":"Di manakah markas pendidikan Islam pertama semasa dakwah rahsia?","en":"Where was the first secret gathering place for learning Islam?"},"fact":{"bm":"Dakwah dijalankan secara rahsia selama 3 tahun kepada keluarga dan sahabat terdekat. Golongan terawal memeluk Islam termasuk Khadijah, Ali bin Abi Talib, Abu Bakar As-Siddiq, dan Zaid bin Harithah. Mereka belajar di Darul Arqam.","en":"Da'wah was conducted privately for 3 years among close family and friends. The earliest believers included Khadijah, Ali, Abu Bakr As-Siddiq, and Zayd ibn Harithah. They gathered secretly to learn at Darul Arqam."},"lesson":{"bm":"Perancangan berhemah dan pendidikan berterusan melahirkan generasi berilmu.","en":"Careful planning and steady education nurture strong character."},"keyword":{"bm":"Darul Arqam","en":"Darul Arqam"}},{"id":10,"chapterId":4,"cardNumberInChapter":1,"yearTag":{"bm":"Tahun ke-4 Kenabian","en":"Year 4 of Prophethood"},"location":{"bm":"Bukit Safa, Makkah","en":"Mount Safa, Makkah"},"title":{"bm":"Seruan Terbuka di Bukit Safa","en":"Open Call at Mount Safa"},"prompt":{"bm":"Apakah seruan pertama Rasulullah SAW apabila diperintahkan berdakwah secara terbuka?","en":"What happened when the Prophet began preaching openly at Mount Safa?"},"fact":{"bm":"Setelah turun Surah Al-Hijr ayat 94, Baginda naik ke Bukit Safa menyeru kaum Quraisy menyembah Allah Yang Esa. Mereka mengakui kejujuran Baginda, namun Abu Lahab menolak dan mencela seruan tauhid tersebut.","en":"Following Surah Al-Hijr verse 94, the Prophet climbed Mount Safa to invite the Quraysh to worship One God. Though they admitted his honesty, Abu Lahab fiercely rejected the message."},"lesson":{"bm":"Sampaikan kebenaran dengan berani, sopan, dan penuh keteguhan.","en":"Deliver truth with courage, courtesy, and steadfastness."},"keyword":{"bm":"Bukit Safa","en":"Mount Safa"}},{"id":11,"chapterId":4,"cardNumberInChapter":2,"yearTag":{"bm":"613 – 615 M","en":"613 – 615 CE"},"location":{"bm":"Kota Makkah","en":"Makkah"},"title":{"bm":"Ujian & Ketabahan Bilal bin Rabah RA","en":"Trial & Steadfastness of Bilal ibn Rabah RA"},"prompt":{"bm":"Bagaimanakah para sahabat menghadapi penyeksaan musyrikin Quraisy?","en":"How did the early companions endure persecution in Makkah?"},"fact":{"bm":"Umat Islam yang lemah diseksa dengan kejam seperti keluarga Yasir (Sumayyah syahid pertama) dan Bilal bin Rabah yang dijemur di atas padang pasir. Walaupun diuji, Bilal tetap mengucap \"Ahad, Ahad\" sebelum dibebaskan Abu Bakar RA.","en":"Vulnerable Muslims faced severe torture, including the family of Yasir (Sumayyah became the first martyr) and Bilal ibn Rabah. Under extreme heat, Bilal repeated \"Ahad, Ahad\" (One God) until Abu Bakr RA freed him."},"lesson":{"bm":"Iman yang teguh dan persaudaraan sejati tidak mudah goyah dek ujian.","en":"Strong faith and genuine brotherhood stand firm through hardship."},"keyword":{"bm":"Ahad! Ahad!","en":"Ahad! Ahad!"}},{"id":12,"chapterId":4,"cardNumberInChapter":3,"yearTag":{"bm":"615 M","en":"615 CE"},"location":{"bm":"Kota Makkah","en":"Makkah"},"title":{"bm":"Peluang Tawaran & Ketegasan Baginda","en":"Refusing Worldly Temptations"},"prompt":{"bm":"Apakah jawapan Baginda apabila Quraisy menawarkan harta, takhta dan wanita?","en":"How did the Prophet respond when offered wealth and power to stop preaching?"},"fact":{"bm":"Pemimpin Quraisy menawarkan harta, pangkat dan kepimpinan agar Baginda meninggalkan dakwah. Baginda menegaskan kepada bapa saudaranya bahawa sekalipun matahari di tangan kanan dan bulan di kiri, Baginda tetap tidak akan berundur.","en":"Quraysh leaders offered wealth and leadership to silence his message. The Prophet told his uncle that even if they placed the sun in his right hand and the moon in his left, he would never abandon his mission."},"lesson":{"bm":"Prinsip kebenaran tidak boleh dijual beli dengan kemewahan dunia.","en":"Principles of truth cannot be traded for temporary worldly gain."},"keyword":{"bm":"Istiqamah","en":"Steadfastness"}},{"id":13,"chapterId":5,"cardNumberInChapter":1,"yearTag":{"bm":"Tahun ke-5 Kenabian · 615 M","en":"Year 5 · 615 CE"},"location":{"bm":"Habsyah (Ethiopia)","en":"Abyssinia (Ethiopia)"},"title":{"bm":"Hijrah Pertama ke Habsyah","en":"First Migration to Abyssinia"},"prompt":{"bm":"Mengapakah Rasulullah SAW memilih Habsyah sebagai tempat perlindungan?","en":"Why did Prophet Muhammad SAW advise companions to migrate to Abyssinia?"},"fact":{"bm":"Baginda mengarahkan para sahabat berhijrah ke Habsyah kerana diperintah oleh Raja Najasyi yang terkenal adil. Ja'far bin Abi Talib menerangkan keindahan Islam dan membacakan Surah Maryam sehingga Raja Najasyi melindungi mereka.","en":"He sent companions to Abyssinia because it was ruled by King Negus (Najasyi), known for justice. Ja'far ibn Abi Talib eloquently explained Islam and recited Surah Maryam, winning the king's protection."},"lesson":{"bm":"Keadilan melangkaui sempadan bangsa dan agama.","en":"Justice transcends boundaries of background and belief."},"keyword":{"bm":"Raja Najasyi","en":"King Najasyi"}},{"id":14,"chapterId":5,"cardNumberInChapter":2,"yearTag":{"bm":"Tahun ke-7 – 10 Kenabian","en":"Years 7 – 10"},"location":{"bm":"Lembah Syi'ib Abi Talib","en":"Valley of Shi'b Abi Talib"},"title":{"bm":"Pemulauan Tiga Tahun ke Atas Bani Hashim","en":"Three-Year Boycott in Shi'b Abi Talib"},"prompt":{"bm":"Apakah kesukaran yang dihadapi umat Islam semasa pemulauan Quraisy?","en":"What hardship did Muslims endure during the Quraysh boycott?"},"fact":{"bm":"Musyrikin Quraisy memulaukan Bani Hashim selama hampir 3 tahun dengan melarang urusan jual beli, perkahwinan dan bantuan. Umat Islam terpaksa bertahan dengan makanan yang amat sedikit namun tetap sabar dan bersatu.","en":"The Quraysh boycotted Banu Hashim for nearly 3 years, banning trade, marriage, and aid. Muslims survived on scarce food in the rocky valley, yet remained united and patient until the pact was lifted."},"lesson":{"bm":"Kesabaran dan perpaduan keluarga membantu kita melepasi waktu paling sukar.","en":"Patience and solidarity carry communities through the darkest seasons."},"keyword":{"bm":"Pemulauan","en":"Boycott"}},{"id":15,"chapterId":5,"cardNumberInChapter":3,"yearTag":{"bm":"Tahun ke-10 Kenabian · 619 M","en":"Year 10 · 619 CE"},"location":{"bm":"Makkah & Taif","en":"Makkah & Ta'if"},"title":{"bm":"Tahun Dukacita (Amul Huzni) & Doa di Taif","en":"Year of Sorrow & Prayer at Ta'if"},"prompt":{"bm":"Dua insan manakah yang wafat dalam Tahun Dukacita?","en":"Which two beloved protectors passed away in the Year of Sorrow?"},"fact":{"bm":"Rasulullah SAW kehilangan dua tonggak utama dalam tahun yang sama: bapa saudara Abu Talib dan isteri tercinta Saidatina Khadijah RA. Ketika berdakwah ke Taif dan dilontar batu, Baginda tetap berdoa agar Allah memberi hidayah kepada mereka.","en":"The Prophet lost two pillars of support in the same year: his uncle Abu Talib and beloved wife Sayyidah Khadijah RA. Even when rejected and pelted with stones in Ta'if, he prayed for their guidance rather than punishment."},"lesson":{"bm":"Sifat pemaaf dan doa kebaikan adalah akhlak tertinggi seorang Muslim.","en":"Forgiveness and praying for others' guidance reflect the highest character."},"keyword":{"bm":"Amul Huzni","en":"Year of Sorrow"},"arabicAccent":"عَامُ الْحُزْنِ"},{"id":16,"chapterId":6,"cardNumberInChapter":1,"yearTag":{"bm":"27 Rejab · 621 M","en":"27 Rajab · 621 CE"},"location":{"bm":"Masjidil Haram ke Masjidil Aqsa","en":"Makkah to Al-Aqsa"},"title":{"bm":"Peristiwa Israk (Perjalanan Malam)","en":"The Night Journey (Isra')"},"prompt":{"bm":"Apakah yang dimaksudkan dengan peristiwa Israk?","en":"What is meant by the journey of Isra'?"},"fact":{"bm":"Israk ialah perjalanan luar biasa Rasulullah SAW pada waktu malam dengan menaiki Buraq, ditemani Malaikat Jibril dari Masjidil Haram di Makkah ke Masjidil Aqsa di Baitulmaqdis sebagai penghiburan dan tanda kekuasaan Allah.","en":"Isra' was the miraculous night journey of Prophet Muhammad SAW riding Buraq with Angel Jibril from Masjidil Haram in Makkah to Masjidil Aqsa in Jerusalem, honoring and comforting him."},"lesson":{"bm":"Allah sentiasa memberikan kemudahan dan harapan selepas kesusahan.","en":"Allah brings miraculous relief and hope after hardship."},"keyword":{"bm":"Masjidil Aqsa","en":"Masjidil Aqsa"}},{"id":17,"chapterId":6,"cardNumberInChapter":2,"yearTag":{"bm":"27 Rejab · 621 M","en":"27 Rajab · 621 CE"},"location":{"bm":"Sidratul Muntaha","en":"Sidratul Muntaha"},"title":{"bm":"Mikraj & Kefarduan Solat Lima Waktu","en":"Mi'raj & Gift of Five Daily Prayers"},"prompt":{"bm":"Apakah ibadah utama yang difardukan secara langsung semasa Mikraj?","en":"Which essential act of worship was ordained directly during Mi'raj?"},"fact":{"bm":"Mikraj ialah perjalanan naik dari Masjidil Aqsa merentasi tujuh langit hingga ke Sidratul Muntaha. Di sana, Allah memfardukan solat lima waktu sehari semalam sebagai hadiah dan hubungan langsung hamba dengan Pencipta.","en":"Mi'raj was the ascension from Masjidil Aqsa through the seven heavens to Sidratul Muntaha. There, Allah gifted the five daily prayers as a direct spiritual connection between believers and their Creator."},"lesson":{"bm":"Solat lima waktu adalah tiang agama dan sumber ketenangan jiwa.","en":"The five daily prayers are the pillar of faith and peace of heart."},"keyword":{"bm":"Solat 5 Waktu","en":"5 Daily Prayers"}},{"id":18,"chapterId":6,"cardNumberInChapter":3,"yearTag":{"bm":"621 – 622 M","en":"621 – 622 CE"},"location":{"bm":"Bukit Aqabah, Mina","en":"Aqabah, Mina"},"title":{"bm":"Perjanjian Aqabah Pertama & Kedua","en":"First & Second Pledges of Aqabah"},"prompt":{"bm":"Apakah tujuan Perjanjian Aqabah dengan penduduk Yathrib (Madinah)?","en":"What was the purpose of the Pledges of Aqabah with the people of Yathrib?"},"fact":{"bm":"Penduduk Yathrib (Aus dan Khazraj) berjanji taat kepada Allah dan menjemput serta melindungi Rasulullah SAW ke kota mereka. Perjanjian Aqabah membuka jalan bersejarah bagi Hijrah ke Madinah.","en":"Representatives from Yathrib (Aws and Khazraj) pledged faithfulness to One God and promised to welcome and protect the Prophet in their city. These pledges paved the path to Madinah."},"lesson":{"bm":"Kerjasama dan menepati janji membina masa depan ummah yang kukuh.","en":"Cooperation and keeping promises build a strong future."},"keyword":{"bm":"Bai'ah Aqabah","en":"Pledge of Aqabah"}},{"id":19,"chapterId":7,"cardNumberInChapter":1,"yearTag":{"bm":"1 Hijrah · 622 M","en":"1 AH · 622 CE"},"location":{"bm":"Gua Thur, Selatan Makkah","en":"Cave of Thawr"},"title":{"bm":"Perlindungan di Gua Thur","en":"Refuge in the Cave of Thawr"},"prompt":{"bm":"Siapakah sahabat setia yang menemani Baginda di dalam Gua Thur?","en":"Which faithful companion accompanied the Prophet in the Cave of Thawr?"},"fact":{"bm":"Rasulullah SAW bersama Abu Bakar As-Siddiq RA bersembunyi di Gua Thur selama tiga hari untuk mengaburi pengejaran Quraisy. Baginda menenangkan Abu Bakar dengan firman: \"Jangan bersedih, sesungguhnya Allah bersama kita.\"","en":"Prophet Muhammad SAW and Abu Bakr As-Siddiq RA sheltered in Cave Thawr for three days to evade pursuers. The Prophet comforted him: \"Do not grieve; indeed, Allah is with us.\""},"lesson":{"bm":"Tawakal kepada Allah seiring dengan perancangan yang rapi dan bijaksana.","en":"Trust in Allah goes hand in hand with wise planning and effort."},"keyword":{"bm":"Gua Thur","en":"Cave of Thawr"},"arabicAccent":"لَا تَحْزَنْ إِنَّ اللَّهَ مَعَنَا"},{"id":20,"chapterId":7,"cardNumberInChapter":2,"yearTag":{"bm":"Rabiulawal 1 Hijrah","en":"Rabiulawal 1 AH"},"location":{"bm":"Quba' & Madinah","en":"Quba' & Madinah"},"title":{"bm":"Sambutan Meriah & Pembinaan Masjid Quba'","en":"Warm Welcome & Building Masjid Quba'"},"prompt":{"bm":"Apakah masjid pertama yang dibina oleh Rasulullah SAW dalam sejarah Islam?","en":"Which was the very first mosque built in Islamic history?"},"fact":{"bm":"Setibanya di pinggir Madinah, Baginda mendirikan Masjid Quba', masjid pertama berasaskan takwa. Penduduk Madinah menyambut kedatangan Baginda dengan penuh kegembiraan dan kasih sayang, lalu menamakan kota itu Madinah Al-Munawwarah.","en":"Upon reaching the outskirts of Madinah, the Prophet established Masjid Quba', the first mosque founded on piety. The residents joyfully welcomed him, naming their city Madinah Al-Munawwarah."},"lesson":{"bm":"Masjid ialah pusat ibadah, ilmu, dan penyatuan masyarakat.","en":"The mosque serves as a center for worship, learning, and community unity."},"keyword":{"bm":"Masjid Quba'","en":"Masjid Quba'"}},{"id":21,"chapterId":7,"cardNumberInChapter":3,"yearTag":{"bm":"1 Hijrah · 622 M","en":"1 AH · 622 CE"},"location":{"bm":"Madinah Al-Munawwarah","en":"Madinah Al-Munawwarah"},"title":{"bm":"Persaudaraan Muhajirin–Ansar & Piagam Madinah","en":"Brotherhood & Constitution of Madinah"},"prompt":{"bm":"Bagaimanakah Baginda menyatukan penduduk berbilang kaum di Madinah?","en":"How did the Prophet unite diverse communities in Madinah?"},"fact":{"bm":"Baginda mempersaudarakan Muhajirin dan Ansar serta menggubal Piagam Madinah (Sahifah Madinah) — perlembagaan bertulis pertama di dunia yang menjamin hak, keselamatan, dan kebebasan beragama semua penduduk.","en":"He paired Muhajirin and Ansar in brotherhood and established the Constitution of Madinah — one of history's earliest written charters guaranteeing justice, safety, and religious freedom for all citizens."},"lesson":{"bm":"Keharmonian masyarakat majmuk dicapai melalui keadilan dan saling menghormati.","en":"Harmony in diverse societies grows through justice and mutual respect."},"keyword":{"bm":"Piagam Madinah","en":"Charter of Madinah"}},{"id":22,"chapterId":8,"cardNumberInChapter":1,"yearTag":{"bm":"17 Ramadan 2 Hijrah","en":"17 Ramadan 2 AH"},"location":{"bm":"Lembah Badar","en":"Valley of Badr"},"title":{"bm":"Perang Badar Al-Kubra","en":"The Battle of Badr"},"prompt":{"bm":"Apakah kepentingan kemenangan umat Islam dalam Perang Badar?","en":"Why was the Battle of Badr a turning point in Sirah?"},"fact":{"bm":"Dengan hanya 313 tentera Muslim berhadapan kira-kira 1,000 tentera Quraisy, Allah mengurniakan kemenangan hasil ketakwaan, doa dan strategi. Baginda melayani tawanan dengan baik dan membenarkan mereka bebas jika mengajar 10 kanak-kanak menulis.","en":"With 313 Muslims facing roughly 1,000 Quraysh soldiers, Allah granted victory through faith, prayer, and strategy. Prisoners were treated kindly and could earn freedom by teaching 10 Muslim children to read and write."},"lesson":{"bm":"Kemenangan hakiki bergantung pada iman, disiplin, dan memuliakan ilmu.","en":"True strength rests on faith, discipline, and valuing education."},"keyword":{"bm":"Badar · 313","en":"Badr · 313"}},{"id":23,"chapterId":8,"cardNumberInChapter":2,"yearTag":{"bm":"Syawal 3 Hijrah","en":"Shawwal 3 AH"},"location":{"bm":"Bukit Uhud, Madinah","en":"Mount Uhud, Madinah"},"title":{"bm":"Perang Uhud: Pengajaran Ketaatan","en":"Battle of Uhud: Lesson of Obedience"},"prompt":{"bm":"Apakah pengajaran utama daripada peristiwa pemanah di Bukit Uhud?","en":"What key lesson did Muslims learn from the archers at Mount Uhud?"},"fact":{"bm":"Pada awalnya umat Islam mendahului, namun sebahagian pemanah meninggalkan posisi di Bukit Rumat kerana menyangka perang selesai. Akibatnya tentera Khalid bin Al-Walid mengambil peluang menyerang balas. Saidina Hamzah RA gugur syahid.","en":"Muslims initially gained the upper hand, but some archers left their assigned hill post thinking battle was over, allowing a counter-attack. Sayyidina Hamzah RA was martyred, teaching deep humility and obedience."},"lesson":{"bm":"Patuhi arahan pemimpin dan jangan terleka dengan kejayaan awal.","en":"Follow wise instructions and remain disciplined even when ahead."},"keyword":{"bm":"Bukit Uhud","en":"Mount Uhud"}},{"id":24,"chapterId":8,"cardNumberInChapter":3,"yearTag":{"bm":"Syawal 5 Hijrah","en":"Shawwal 5 AH"},"location":{"bm":"Kota Madinah","en":"Madinah"},"title":{"bm":"Perang Khandaq: Strategi Parit Salman Al-Farisi","en":"Battle of Khandaq: The Trench Strategy"},"prompt":{"bm":"Siapakah sahabat yang mencadangkan strategi menggali parit?","en":"Which companion suggested digging the defensive trench?"},"fact":{"bm":"Menghadapi tentera bersekutu (Ahzab), Salman Al-Farisi RA mencadangkan menggali parit besar di utara Madinah. Semangat bergotong-royong Rasulullah SAW bersama sahabat menggagalkan kemaraan musuh dan Allah menurunkan angin kencang.","en":"Facing a massive allied force (Ahzab), Salman Al-Farisi RA proposed digging a deep trench along Madinah's northern approach. Working side by side with the Prophet, Muslims defended the city until winds dispersed the siege."},"lesson":{"bm":"Idea kreatif melalui musyawarah dan kerja berpasukan melindungi masyarakat.","en":"Creative consultation and teamwork safeguard the whole community."},"keyword":{"bm":"Strategi Parit","en":"Trench Strategy"}},{"id":25,"chapterId":9,"cardNumberInChapter":1,"yearTag":{"bm":"Zulkaedah 6 Hijrah","en":"Dhul Qa'dah 6 AH"},"location":{"bm":"Hudaibiyah","en":"Hudaibiyah"},"title":{"bm":"Perjanjian Hudaibiyah: Kemenangan Nyata","en":"Treaty of Hudaibiyah: A Clear Victory"},"prompt":{"bm":"Mengapakah Allah menyebut Perjanjian Hudaibiyah sebagai \"Fathan Mubina\"?","en":"Why did the Quran describe the Treaty of Hudaibiyah as a \"Clear Victory\"?"},"fact":{"bm":"Walaupun syarat gencatan senjata selama 10 tahun kelihatan berat pada mulanya, kedamaian Hudaibiyah membolehkan dakwah Islam berkembang pesat secara aman sehingga jumlah pemeluk Islam berlipat kali ganda dalam dua tahun.","en":"Although the 10-year truce initially seemed tough, the peace of Hudaibiyah allowed Islam to spread freely and peacefully, multiplying the number of believers within just two years."},"lesson":{"bm":"Kedamaian dan kebijaksanaan diplomasi membawa hasil jauh lebih besar daripada konflik.","en":"Peace and wise diplomacy achieve far greater lasting good than conflict."},"keyword":{"bm":"Fathan Mubina","en":"Clear Victory"},"arabicAccent":"فَتْحًا مُّبِينًا"},{"id":26,"chapterId":9,"cardNumberInChapter":2,"yearTag":{"bm":"Ramadan 8 Hijrah · 630 M","en":"Ramadan 8 AH · 630 CE"},"location":{"bm":"Kota Makkah","en":"Makkah"},"title":{"bm":"Fathu Makkah Tanpa Pertumpahan Darah","en":"Peaceful Conquest of Makkah"},"prompt":{"bm":"Bagaimanakah sikap Rasulullah SAW ketika memasuki semula kota Makkah?","en":"What attitude did the Prophet show when re-entering Makkah?"},"fact":{"bm":"Setelah perjanjian dilanggar, Baginda memimpin 10,000 sahabat memasuki Makkah dengan menundukkan kepala penuh rendah diri. Kota suci dibuka secara aman hampir tanpa pertumpahan darah dan berhala di sekeliling Kaabah dibersihkan.","en":"After the treaty was breached, he led 10,000 companions into Makkah with his head bowed in deep humility. The sacred city opened peacefully, and idols surrounding the Kaabah were cleared."},"lesson":{"bm":"Sentiasa merendah diri dan bersyukur ketika berada di puncak kejayaan.","en":"Stay humble and grateful at the height of success."},"keyword":{"bm":"Fathu Makkah","en":"Conquest of Makkah"}},{"id":27,"chapterId":9,"cardNumberInChapter":3,"yearTag":{"bm":"Ramadan 8 Hijrah","en":"Ramadan 8 AH"},"location":{"bm":"Halaman Kaabah","en":"Kaabah Courtyard"},"title":{"bm":"Pengampunan Umum kepada Penduduk Makkah","en":"General Amnesty for Makkah"},"prompt":{"bm":"Apakah ucapan pemaaf Rasulullah SAW kepada bekas penentang di Makkah?","en":"What forgiving words did the Prophet speak to his former opponents?"},"fact":{"bm":"Di hadapan kaum Quraisy yang dahulu menyiksa umat Islam, Baginda bersabda dengan penuh rahmat: \"Pergilah kamu semua, sesungguhnya kamu bebas!\" Kemaafan agung ini membuatkan ramai penduduk Makkah memeluk Islam dengan rela hati.","en":"Standing before the Quraysh who had once persecuted Muslims, the Prophet declared with mercy: \"Go forth, for you are all free!\" His extraordinary forgiveness opened countless hearts to Islam."},"lesson":{"bm":"Membalas kejahatan dengan kemaafan mampu melembutkan hati yang paling keras.","en":"Answering harm with mercy transforms hearts for the better."},"keyword":{"bm":"Rahmat & Maaf","en":"Mercy & Pardon"}},{"id":28,"chapterId":10,"cardNumberInChapter":1,"yearTag":{"bm":"9 Zulhijjah 10 Hijrah","en":"9 Dhul Hijjah 10 AH"},"location":{"bm":"Padang Arafah","en":"Plain of Arafah"},"title":{"bm":"Haji Wada' & Khutbah Perpisahan","en":"Farewell Pilgrimage & Sermon"},"prompt":{"bm":"Apakah mesej kesaksamaan sejagat dalam Khutbah Haji Wada'?","en":"What universal equality message was delivered in the Farewell Sermon?"},"fact":{"bm":"Di hadapan lebih 100,000 jemaah di Arafah, Baginda menegaskan kesaksamaan manusia: tiada kelebihan Arab ke atas bukan Arab melainkan dengan takwa. Baginda juga mewasiatkan umat berpegang kepada Al-Quran dan Sunnah.","en":"Before over 100,000 pilgrims at Arafah, he proclaimed universal equality: no Arab is superior to a non-Arab except in piety. He urged Muslims to hold firmly to the Quran and Sunnah."},"lesson":{"bm":"Semua manusia sama darjatnya; kemuliaan dinilai pada takwa dan akhlak.","en":"All humanity is equal; true honor lies in righteousness and character."},"keyword":{"bm":"Khutbah Wada'","en":"Farewell Sermon"}},{"id":29,"chapterId":10,"cardNumberInChapter":2,"yearTag":{"bm":"Zulhijjah 10 Hijrah","en":"Dhul Hijjah 10 AH"},"location":{"bm":"Arafah","en":"Arafah"},"title":{"bm":"Kesempurnaan Agama Islam","en":"Completion of the Religion"},"prompt":{"bm":"Apakah ayat Al-Quran yang diturunkan menandakan sempurnanya ajaran Islam?","en":"Which Quranic verse affirmed the perfection of Islam?"},"fact":{"bm":"Pada hari Arafah turun Surah Al-Maidah ayat 3: \"Pada hari ini telah Aku sempurnakan bagi kamu agama kamu dan telah Aku cukupkan nikmat-Ku kepada kamu.\" Ia menandakan risalah kenabian telah disampaikan dengan sempurna.","en":"On the Day of Arafah, Surah Al-Maidah verse 3 was revealed: \"This day I have perfected for you your religion and completed My favor upon you,\" confirming the Prophet's mission was fulfilled."},"lesson":{"bm":"Ajaran Islam lengkap sebagai panduan hidup sepanjang zaman.","en":"Islamic guidance is complete as a balanced way of life for all times."},"keyword":{"bm":"Al-Maidah: 3","en":"Al-Maidah: 3"}},{"id":30,"chapterId":10,"cardNumberInChapter":3,"yearTag":{"bm":"12 Rabiulawal 11 Hijrah","en":"12 Rabiulawal 11 AH"},"location":{"bm":"Masjid Nabawi, Madinah","en":"Masjid Nabawi, Madinah"},"title":{"bm":"Kewafatan Rasulullah SAW","en":"Passing of Prophet Muhammad SAW"},"prompt":{"bm":"Bilakah Rasulullah SAW wafat dan di manakah Baginda dimakamkan?","en":"When did Prophet Muhammad SAW pass away and where is he buried?"},"fact":{"bm":"Rasulullah SAW wafat pada hari Isnin, 12 Rabiulawal 11 Hijrah (632 M) pada usia 63 tahun dan dimakamkan di dalam kawasan Masjid Nabawi, Madinah. Pesanan terakhir Baginda menekankan penjagaan solat dan berbuat baik sesama insan.","en":"Prophet Muhammad SAW passed away on Monday, 12 Rabiulawal 11 AH (632 CE) at age 63 and was laid to rest at Masjid Nabawi in Madinah. His final reminders emphasized guarding prayer and treating people kindly."},"lesson":{"bm":"Warisan terbesar Baginda ialah Al-Quran, Sunnah, dan kasih sayang kepada ummah.","en":"His enduring legacy is the Quran, Sunnah, and timeless mercy for humanity."},"keyword":{"bm":"63 Tahun · Madinah","en":"Age 63 · Madinah"},"arabicAccent":"صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ"}],"quiz":[{"id":1,"chapterId":1,"question":{"bm":"Nabi Muhammad SAW dilahirkan pada tahun apa dalam kalendar peristiwa Arab?","en":"In which historic Arabian year was Prophet Muhammad SAW born?"},"options":[{"bm":"Tahun Hijrah","en":"Year of Migration"},{"bm":"Tahun Gajah (570 M)","en":"Year of the Elephant (570 CE)"},{"bm":"Tahun Dukacita","en":"Year of Sorrow"},{"bm":"Tahun Fathu Makkah","en":"Year of Conquest"}],"correctIndex":1,"explanation":{"bm":"Baginda lahir pada 12 Rabiulawal Tahun Gajah (570 M) di Kota Makkah.","en":"He was born on 12 Rabiulawal in the Year of the Elephant (570 CE) in Makkah."}},{"id":2,"chapterId":1,"question":{"bm":"Siapakah ibu susuan Baginda di perkampungan Bani Sa'ad?","en":"Who was the Prophet's wet nurse in the Banu Sa'ad valley?"},"options":[{"bm":"Saidatina Aisyah RA","en":"Sayyidah Aisyah RA"},{"bm":"Halimah As-Sa'diyah","en":"Halimah As-Sa'diyah"},{"bm":"Fatimah binti Asad","en":"Fatimah bint Asad"},{"bm":"Ummu Aiman","en":"Umm Ayman"}],"correctIndex":1,"explanation":{"bm":"Halimah As-Sa'diyah menyusukan dan memelihara Baginda sehingga usia 4 tahun.","en":"Halimah As-Sa'diyah nursed and raised the Prophet during his early childhood."}},{"id":3,"chapterId":1,"question":{"bm":"Berapakah usia Baginda ketika bapa saudaranya Abu Talib mula menjaganya?","en":"How old was the Prophet when his uncle Abu Talib took over his care?"},"options":[{"bm":"4 tahun","en":"4 years old"},{"bm":"6 tahun","en":"6 years old"},{"bm":"8 tahun","en":"8 years old"},{"bm":"12 tahun","en":"12 years old"}],"correctIndex":2,"explanation":{"bm":"Datuknya Abdul Muttalib wafat ketika Baginda berusia 8 tahun, lalu Abu Talib menjaga Baginda.","en":"After grandfather Abdul Muttalib passed away when he was 8, Abu Talib became his guardian."}},{"id":4,"chapterId":2,"question":{"bm":"Apakah maksud gelaran \"Al-Amin\" yang diberikan kepada Rasulullah SAW?","en":"What is the meaning of the title \"Al-Amin\"?"},"options":[{"bm":"Yang Kaya Raya","en":"The Wealthy"},{"bm":"Yang Amanah & Dipercayai","en":"The Trustworthy"},{"bm":"Yang Gagah Perkasa","en":"The Mighty"},{"bm":"Yang Pendiam","en":"The Quiet"}],"correctIndex":1,"explanation":{"bm":"Penduduk Makkah menggelarkan Baginda Al-Amin kerana kejujuran dan amanah yang tinggi.","en":"Makkans called him Al-Amin because of his unmatched honesty and reliability."}},{"id":5,"chapterId":2,"question":{"bm":"Siapakah isteri pertama Rasulullah SAW yang berkahwin ketika Baginda berusia 25 tahun?","en":"Who was the Prophet's first wife whom he married at age 25?"},"options":[{"bm":"Saidatina Khadijah RA","en":"Sayyidah Khadijah RA"},{"bm":"Saidatina Hafsah RA","en":"Sayyidah Hafsah RA"},{"bm":"Saidatina Sawdah RA","en":"Sayyidah Sawdah RA"},{"bm":"Saidatina Zainab RA","en":"Sayyidah Zainab RA"}],"correctIndex":0,"explanation":{"bm":"Saidatina Khadijah binti Khuwailid RA menjadi isteri dan penyokong utama Baginda.","en":"Sayyidah Khadijah bint Khuwaylid RA was his first wife and staunchest supporter."}},{"id":6,"chapterId":2,"question":{"bm":"Bagaimanakah Baginda menyelesaikan pertikaian meletakkan Hajarul Aswad?","en":"How did he settle the dispute over placing the Black Stone?"},"options":[{"bm":"Mengadakan undian rahsia","en":"Holding a secret ballot"},{"bm":"Meminta setiap ketua kabilah memegang penjuru kain bersama","en":"Having tribal leaders lift a cloak together"},{"bm":"Menyerahkannya kepada Abu Jahal","en":"Giving it solely to Abu Jahl"},{"bm":"Menangguhkan pembinaan Kaabah","en":"Canceling the Kaabah rebuild"}],"correctIndex":1,"explanation":{"bm":"Semua ketua kabilah mengangkat kain bersama-sama, menunjukkan kebijaksanaan dan keadilan Baginda.","en":"All tribal leaders shared the honor by holding the corners of the cloak together."}},{"id":7,"chapterId":3,"question":{"bm":"Di manakah wahyu pertama diturunkan kepada Rasulullah SAW?","en":"Where was the first revelation revealed to the Prophet?"},"options":[{"bm":"Gua Thur","en":"Cave of Thawr"},{"bm":"Gua Hira di Jabal Nur","en":"Cave of Hira on Jabal Nur"},{"bm":"Bukit Safa","en":"Mount Safa"},{"bm":"Masjid Quba'","en":"Masjid Quba'"}],"correctIndex":1,"explanation":{"bm":"Wahyu pertama (Surah Al-Alaq 1–5) turun di Gua Hira pada usia Baginda 40 tahun.","en":"The first revelation (Surah Al-Alaq 1–5) descended in the Cave of Hira when he was 40."}},{"id":8,"chapterId":3,"question":{"bm":"Apakah kalimah pertama dalam wahyu pertama Surah Al-Alaq?","en":"What is the very first word revealed in Surah Al-Alaq?"},"options":[{"bm":"Qul (Katakanlah)","en":"Qul (Say)"},{"bm":"Iqra' (Bacalah)","en":"Iqra' (Read)"},{"bm":"Subhanallah","en":"Subhanallah"},{"bm":"Hijrah","en":"Hijrah"}],"correctIndex":1,"explanation":{"bm":"Kalimah \"Iqra'\" mengajar umat Islam kepentingan membaca dan menuntut ilmu.","en":"\"Iqra'\" (Read) emphasizes the vital role of reading and learning in Islam."}},{"id":9,"chapterId":3,"question":{"bm":"Di manakah rumah sahabat yang dijadikan markas dakwah rahsia?","en":"Which house served as the first secret learning center in Makkah?"},"options":[{"bm":"Darul Nadwah","en":"Darul Nadwah"},{"bm":"Darul Arqam","en":"Darul Arqam"},{"bm":"Baitul Hikmah","en":"Baitul Hikmah"},{"bm":"Syi'ib Abi Talib","en":"Shi'b Abi Talib"}],"correctIndex":1,"explanation":{"bm":"Darul Arqam ialah tempat para sahabat mempelajari Al-Quran secara tertutup.","en":"Darul Arqam was the peaceful gathering spot where early Muslims learned Islam."}},{"id":10,"chapterId":4,"question":{"bm":"Di bukit manakah Baginda menyampaikan seruan terbuka pertama di Makkah?","en":"From which hill did the Prophet deliver his first open public call?"},"options":[{"bm":"Bukit Uhud","en":"Mount Uhud"},{"bm":"Bukit Safa","en":"Mount Safa"},{"bm":"Jabal Rahmah","en":"Jabal Rahmah"},{"bm":"Bukit Marwah","en":"Mount Marwah"}],"correctIndex":1,"explanation":{"bm":"Baginda menyeru penduduk Makkah secara terbuka di atas Bukit Safa.","en":"He gathered and addressed the people of Makkah from Mount Safa."}},{"id":11,"chapterId":4,"question":{"bm":"Apakah kalimah yang sentiasa diucapkan oleh Bilal bin Rabah RA ketika diseksa?","en":"What word did Bilal ibn Rabah RA repeat under persecution?"},"options":[{"bm":"Ahad! Ahad! (Yang Satu)","en":"Ahad! Ahad! (One God)"},{"bm":"Syukran","en":"Shukran"},{"bm":"Salaam","en":"Salaam"},{"bm":"Hijrah","en":"Hijrah"}],"correctIndex":0,"explanation":{"bm":"Bilal mengucapkan \"Ahad\" menandakan keimanannya kepada Allah Yang Esa.","en":"Bilal repeated \"Ahad\" affirming his unshakeable belief in One God."}},{"id":12,"chapterId":4,"question":{"bm":"Siapakah syahid pertama dalam sejarah Islam di Makkah?","en":"Who was the first martyr in Islamic history?"},"options":[{"bm":"Sumayyah binti Khabbat RA","en":"Sumayyah bint Khabbat RA"},{"bm":"Hamzah bin Abdul Muttalib","en":"Hamzah ibn Abdul Muttalib"},{"bm":"Uthman bin Affan","en":"Uthman ibn Affan"},{"bm":"Zaid bin Harithah","en":"Zayd ibn Harithah"}],"correctIndex":0,"explanation":{"bm":"Sumayyah RA, ibu kepada Ammar bin Yasir, merupakan syahid pertama dalam Islam.","en":"Sumayyah RA, mother of Ammar ibn Yasir, honored Islam as its first martyr."}},{"id":13,"chapterId":5,"question":{"bm":"Siapakah pemerintah adil yang melindungi umat Islam semasa Hijrah ke Habsyah?","en":"Which just ruler protected the Muslim migrants in Abyssinia?"},"options":[{"bm":"Raja Najasyi","en":"King Najasyi (Negus)"},{"bm":"Maharaja Rom","en":"Roman Emperor"},{"bm":"Kisra Parsi","en":"Persian Emperor"},{"bm":"Abrahah","en":"Abrahah"}],"correctIndex":0,"explanation":{"bm":"Raja Najasyi terkenal dengan sifat adil dan memberi perlindungan kepada para sahabat.","en":"King Najasyi was known for fairness and shielded the Muslims from harm."}},{"id":14,"chapterId":5,"question":{"bm":"Siapakah jurucakap umat Islam di hadapan Raja Najasyi yang membaca Surah Maryam?","en":"Which companion spoke before King Najasyi and recited Surah Maryam?"},"options":[{"bm":"Ja'far bin Abi Talib RA","en":"Ja'far ibn Abi Talib RA"},{"bm":"Salman Al-Farisi RA","en":"Salman Al-Farisi RA"},{"bm":"Mus'ab bin Umair RA","en":"Mus'ab ibn Umair RA"},{"bm":"Talhah bin Ubaidillah RA","en":"Talhah ibn Ubaydillah RA"}],"correctIndex":0,"explanation":{"bm":"Ja'far bin Abi Talib RA menerangkan ajaran Islam dengan penuh hikmah kepada Raja Najasyi.","en":"Ja'far ibn Abi Talib RA spoke with wisdom and moved the court with Surah Maryam."}},{"id":15,"chapterId":5,"question":{"bm":"Mengapakah tahun ke-10 kenabian dikenali sebagai Tahun Dukacita (Amul Huzni)?","en":"Why was the 10th year of prophethood called the Year of Sorrow?"},"options":[{"bm":"Berlaku banjir besar di Makkah","en":"A great flood hit Makkah"},{"bm":"Kewafatan Abu Talib dan Saidatina Khadijah RA","en":"Passing of Abu Talib and Khadijah RA"},{"bm":"Kekalahan Perang Badar","en":"Loss in battle"},{"bm":"Kehilangan harta dagangan","en":"Loss of trade caravans"}],"correctIndex":1,"explanation":{"bm":"Kedua-dua pelindung utama Rasulullah SAW wafat pada tahun yang sama.","en":"Both Abu Talib and Sayyidah Khadijah RA passed away in that same year."}},{"id":16,"chapterId":6,"question":{"bm":"Israk merupakan perjalanan malam Baginda dari Masjidil Haram ke masjid mana?","en":"During Isra', the Prophet traveled by night from Masjidil Haram to which mosque?"},"options":[{"bm":"Masjid Quba'","en":"Masjid Quba'"},{"bm":"Masjidil Aqsa","en":"Masjidil Aqsa"},{"bm":"Masjid Nabawi","en":"Masjid Nabawi"},{"bm":"Masjid Qiblatain","en":"Masjid Qiblatain"}],"correctIndex":1,"explanation":{"bm":"Perjalanan Israk bermula di Masjidil Haram dan berakhir di Masjidil Aqsa, Baitulmaqdis.","en":"Isra' took place from Masjidil Haram in Makkah to Masjidil Aqsa in Jerusalem."}},{"id":17,"chapterId":6,"question":{"bm":"Apakah kefarduan utama yang diterima semasa peristiwa Mikraj?","en":"Which primary obligation was gifted during the ascension of Mi'raj?"},"options":[{"bm":"Puasa Ramadan","en":"Fasting in Ramadan"},{"bm":"Solat lima waktu sehari semalam","en":"Five daily prayers"},{"bm":"Zakat fitrah","en":"Zakat al-Fitr"},{"bm":"Haji ke Makkah","en":"Pilgrimage to Makkah"}],"correctIndex":1,"explanation":{"bm":"Solat lima waktu difardukan secara langsung kepada Rasulullah SAW di Sidratul Muntaha.","en":"The five daily prayers were directly ordained at Sidratul Muntaha."}},{"id":18,"chapterId":6,"question":{"bm":"Apakah dua suku besar penduduk Yathrib (Madinah) dalam Perjanjian Aqabah?","en":"Which two main tribes from Yathrib pledged loyalty at Aqabah?"},"options":[{"bm":"Aus dan Khazraj","en":"Aws and Khazraj"},{"bm":"Quraisy dan Thaqif","en":"Quraysh and Thaqif"},{"bm":"Hashim dan Umaiyah","en":"Hashim and Umayyah"},{"bm":"Tamim dan Bakr","en":"Tamim and Bakr"}],"correctIndex":0,"explanation":{"bm":"Suku Aus dan Khazraj bersatu menyambut Islam dan menjemput Baginda ke Madinah.","en":"The Aws and Khazraj tribes united to invite and protect the Prophet in Madinah."}},{"id":19,"chapterId":7,"question":{"bm":"Siapakah sahabat yang menemani Rasulullah SAW bersembunyi di Gua Thur?","en":"Who accompanied the Prophet inside the Cave of Thawr?"},"options":[{"bm":"Umar Al-Khattab RA","en":"Umar Al-Khattab RA"},{"bm":"Abu Bakar As-Siddiq RA","en":"Abu Bakr As-Siddiq RA"},{"bm":"Ali bin Abi Talib RA","en":"Ali ibn Abi Talib RA"},{"bm":"Bilal bin Rabah RA","en":"Bilal ibn Rabah RA"}],"correctIndex":1,"explanation":{"bm":"Abu Bakar As-Siddiq RA menemani Baginda sepanjang perjalanan Hijrah melalui Gua Thur.","en":"Abu Bakr As-Siddiq RA stood by the Prophet in Cave Thawr and on the journey."}},{"id":20,"chapterId":7,"question":{"bm":"Apakah masjid pertama yang didirikan semasa ketibaan Hijrah di pinggir Madinah?","en":"Which was the first mosque built upon reaching Madinah?"},"options":[{"bm":"Masjid Quba'","en":"Masjid Quba'"},{"bm":"Masjidil Haram","en":"Masjidil Haram"},{"bm":"Masjid Qiblatain","en":"Masjid Qiblatain"},{"bm":"Masjid Al-Aqsa","en":"Masjid Al-Aqsa"}],"correctIndex":0,"explanation":{"bm":"Masjid Quba' dibina berasaskan ketakwaan dan menjadi masjid pertama dalam sejarah Islam.","en":"Masjid Quba' was the very first mosque constructed in Islamic history."}},{"id":21,"chapterId":7,"question":{"bm":"Apakah nama perlembagaan bertulis pertama yang digubal Rasulullah SAW di Madinah?","en":"What is the name of the written charter drafted in Madinah?"},"options":[{"bm":"Perjanjian Hudaibiyah","en":"Treaty of Hudaibiyah"},{"bm":"Piagam Madinah","en":"Constitution of Madinah"},{"bm":"Khutbah Wada'","en":"Farewell Sermon"},{"bm":"Bai'ah Ridwan","en":"Pledge of Ridwan"}],"correctIndex":1,"explanation":{"bm":"Piagam Madinah (Sahifah Madinah) menjamin keadilan dan keamanan masyarakat majmuk.","en":"The Constitution of Madinah protected rights and harmony for all communities."}},{"id":22,"chapterId":8,"question":{"bm":"Berapakah bilangan tentera Islam dalam Perang Badar Al-Kubra?","en":"Approximately how many Muslim soldiers took part in the Battle of Badr?"},"options":[{"bm":"100 orang","en":"100 soldiers"},{"bm":"313 orang","en":"313 soldiers"},{"bm":"1,000 orang","en":"1,000 soldiers"},{"bm":"10,000 orang","en":"10,000 soldiers"}],"correctIndex":1,"explanation":{"bm":"Umat Islam seramai 313 orang menewaskan tentera Quraisy kira-kira 1,000 orang.","en":"313 Muslim defenders faced and prevailed over about 1,000 Quraysh troops."}},{"id":23,"chapterId":8,"question":{"bm":"Apakah punca utama umat Islam teruji dalam Perang Uhud?","en":"What caused the setback for Muslims in the Battle of Uhud?"},"options":[{"bm":"Kekurangan air minuman","en":"Lack of water"},{"bm":"Sebahagian pemanah meninggalkan posisi bukit","en":"Some archers left their hilltop post"},{"bm":"Hujan lebat sepanjang malam","en":"Heavy rain overnight"},{"bm":"Ketiadaan kuda perang","en":"Lack of horses"}],"correctIndex":1,"explanation":{"bm":"Meninggalkan posisi yang diarahkan Rasulullah SAW memberi ruang kepada serangan balas musuh.","en":"Leaving the assigned post on the hill allowed a flank counter-attack."}},{"id":24,"chapterId":8,"question":{"bm":"Siapakah sahabat yang mencadangkan strategi menggali parit dalam Perang Khandaq?","en":"Who suggested digging a defensive trench in the Battle of Khandaq?"},"options":[{"bm":"Salman Al-Farisi RA","en":"Salman Al-Farisi RA"},{"bm":"Khalid Al-Walid RA","en":"Khalid Al-Walid RA"},{"bm":"Amru Al-As RA","en":"Amr ibn al-As RA"},{"bm":"Sa'ad bin Abi Waqqas RA","en":"Sa'd ibn Abi Waqqas RA"}],"correctIndex":0,"explanation":{"bm":"Idea bernas Salman Al-Farisi RA diterima melalui musyawarah dan melindungi Madinah.","en":"Salman Al-Farisi RA's brilliant trench idea successfully protected Madinah."}},{"id":25,"chapterId":9,"question":{"bm":"Berapa lamakah tempoh gencatan senjata dalam Perjanjian Hudaibiyah?","en":"How long was the truce agreed upon in the Treaty of Hudaibiyah?"},"options":[{"bm":"2 tahun","en":"2 years"},{"bm":"5 tahun","en":"5 years"},{"bm":"10 tahun","en":"10 years"},{"bm":"20 tahun","en":"20 years"}],"correctIndex":2,"explanation":{"bm":"Gencatan senjata selama 10 tahun membolehkan dakwah berkembang pesat dengan aman.","en":"The 10-year truce opened a peaceful era where Islam spread rapidly."}},{"id":26,"chapterId":9,"question":{"bm":"Pada tahun Hijrah ke berapakah berlakunya peristiwa Fathu Makkah?","en":"In which Hijri year did the Conquest of Makkah take place?"},"options":[{"bm":"5 Hijrah","en":"5 AH"},{"bm":"6 Hijrah","en":"6 AH"},{"bm":"8 Hijrah","en":"8 AH"},{"bm":"10 Hijrah","en":"10 AH"}],"correctIndex":2,"explanation":{"bm":"Fathu Makkah berlaku pada bulan Ramadan tahun 8 Hijrah dengan 10,000 tentera Islam.","en":"Fathu Makkah happened in Ramadan 8 AH with 10,000 companions entering peacefully."}},{"id":27,"chapterId":9,"question":{"bm":"Apakah tindakan Baginda terhadap bekas penentang di Makkah semasa Fathu Makkah?","en":"How did the Prophet treat former opponents during the Conquest of Makkah?"},"options":[{"bm":"Memenjarakan mereka semua","en":"Imprisoned them all"},{"bm":"Memberi pengampunan umum dan membebaskan mereka","en":"Granted general amnesty and freed them"},{"bm":"Menghalau mereka ke padang pasir","en":"Exiled them to the desert"},{"bm":"Mengenakan denda berat","en":"Charged heavy fines"}],"correctIndex":1,"explanation":{"bm":"Baginda bersabda: \"Pergilah kamu semua, sesungguhnya kamu bebas.\"","en":"He granted mercy, saying: \"Go forth, for you are all free.\""}},{"id":28,"chapterId":10,"question":{"bm":"Menurut Khutbah Haji Wada', apakah ukuran kemuliaan seseorang di sisi Allah?","en":"According to the Farewell Sermon, what truly determines honor before Allah?"},"options":[{"bm":"Keturunan dan warna kulit","en":"Lineage and skin color"},{"bm":"Kekayaan dan pangkat","en":"Wealth and social rank"},{"bm":"Ketakwaan dan akhlak mulia","en":"Piety and noble character"},{"bm":"Tempat tinggal","en":"Place of birth"}],"correctIndex":2,"explanation":{"bm":"Baginda menegaskan tiada kelebihan bangsa melainkan dengan ketakwaan kepada Allah.","en":"He taught that all people are equal except in righteousness (taqwa)."}},{"id":29,"chapterId":10,"question":{"bm":"Surah dan ayat manakah yang turun pada hari Arafah tanda sempurnanya Islam?","en":"Which verse revealed on Arafah confirmed the completion of Islam?"},"options":[{"bm":"Surah Al-Maidah ayat 3","en":"Surah Al-Maidah verse 3"},{"bm":"Surah Al-Alaq ayat 1","en":"Surah Al-Alaq verse 1"},{"bm":"Surah Al-Baqarah ayat 255","en":"Surah Al-Baqarah verse 255"},{"bm":"Surah An-Nas ayat 1","en":"Surah An-Nas verse 1"}],"correctIndex":0,"explanation":{"bm":"Surah Al-Maidah ayat 3 menegaskan bahawa agama Islam telah disempurnakan Allah.","en":"Surah Al-Maidah verse 3 declares the religion perfected and favor completed."}},{"id":30,"chapterId":10,"question":{"bm":"Berapakah usia Rasulullah SAW ketika wafat di Madinah pada 12 Rabiulawal 11 Hijrah?","en":"How old was Prophet Muhammad SAW when he passed away in Madinah?"},"options":[{"bm":"53 tahun","en":"53 years old"},{"bm":"60 tahun","en":"60 years old"},{"bm":"63 tahun","en":"63 years old"},{"bm":"65 tahun","en":"65 years old"}],"correctIndex":2,"explanation":{"bm":"Baginda wafat pada usia 63 tahun dan dimakamkan di Masjid Nabawi, Madinah.","en":"He passed away at age 63 and rests in Masjid Nabawi, Madinah."}}]};
+    let lang = 'dual';
+    let selectedCh = 'all';
+    let deck = [...DATA.cards];
+    let idx = 0;
+    let flipped = false;
+    let autoOn = false;
+    let autoTimer = null;
+    let qIdx = 0, qCorrect = 0, qWrong = 0, qLocked = false;
+    let quizList = [...DATA.quiz];
+
+    function t(obj) {
+      if (!obj) return '';
+      if (lang === 'en') return obj.en;
+      if (lang === 'bm') return obj.bm;
+      return obj.bm + ' — ' + obj.en;
+    }
+
+    function stopSpeak() {
+      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    function speakText(text, l, cb) {
+      if (!('speechSynthesis' in window)) { cb && cb(); return; }
+      const u = new SpeechSynthesisUtterance(text.replace(/SAW/g, l === 'ms' ? 'Sallallahu Alaihi Wasallam' : 'peace be upon him'));
+      u.lang = l === 'ms' ? 'ms-MY' : 'en-GB';
+      u.rate = 0.96;
+      u.onend = () => cb && cb();
+      u.onerror = () => cb && cb();
+      window.speechSynthesis.speak(u);
+    }
+
+    function speakCurrent(cb) {
+      stopSpeak();
+      const c = deck[idx];
+      if (!c) return;
+      const textBm = flipped ? (c.fact.bm + '. Pengajaran: ' + c.lesson.bm) : (c.title.bm + '. ' + c.prompt.bm);
+      const textEn = flipped ? (c.fact.en + '. Lesson: ' + c.lesson.en) : (c.title.en + '. ' + c.prompt.en);
+      if (lang === 'bm') speakText(textBm, 'ms', cb);
+      else if (lang === 'en') speakText(textEn, 'en', cb);
+      else speakText(textBm, 'ms', () => setTimeout(() => speakText(textEn, 'en', cb), 250));
+    }
+
+    function setLang(m) {
+      lang = m;
+      ['bm','en','dual'].forEach(k => document.getElementById('lang-'+k).classList.toggle('active', k===m));
+      renderCarousel(); renderBiodata(); renderQuiz();
+    }
+
+    function showView(v) {
+      ['cards','biodata','quiz'].forEach(k => {
+        document.getElementById('view-'+k).classList.toggle('hidden', k!==v);
+        document.getElementById('tab-'+k).classList.toggle('active', k===v);
+      });
+      if (v !== 'cards' && autoOn) toggleAuto();
+      if (v === 'quiz') renderQuiz();
+    }
+
+    function selectChapter(chId) {
+      selectedCh = chId;
+      deck = chId === 'all' ? [...DATA.cards] : DATA.cards.filter(c => c.chapterId === chId);
+      idx = 0; flipped = false;
+      renderChips(); renderCarousel();
+    }
+
+    function renderChips() {
+      const el = document.getElementById('chapterChips');
+      let html = '<button class="'+(selectedCh==='all'?'active':'')+'" onclick="selectChapter(\'all\')">Semua 10 Bab (30)</button>';
+      DATA.chapters.forEach(ch => {
+        html += '<button class="'+(selectedCh===ch.id?'active':'')+'" onclick="selectChapter('+ch.id+')">'+(lang==='en'?ch.shortTitle.en:ch.shortTitle.bm)+'</button>';
+      });
+      el.innerHTML = html;
+    }
+
+    function renderCarousel() {
+      const wrap = document.getElementById('carouselSlots');
+      const offsets = deck.length >= 3 ? [-1, 0, 1] : [0];
+      let html = '';
+      offsets.forEach(off => {
+        const ci = ((idx + off) % deck.length + deck.length) % deck.length;
+        const c = deck[ci];
+        const ch = DATA.chapters.find(x => x.id === c.chapterId) || DATA.chapters[0];
+        const isCenter = off === 0;
+        const tx = off * 72;
+        const tz = isCenter ? 0 : -150;
+        const ry = off * -20;
+        const sc = isCenter ? 1 : 0.82;
+        const op = isCenter ? 1 : 0.55;
+        html += '<div class="card-slot '+(isCenter?'':'side-card')+'" onclick="'+(isCenter?'flipCurrent()':'jumpCard('+ci+')')+'" style="transform:translateX('+tx+'%) translateZ('+tz+'px) rotateY('+ry+'deg) scale('+sc+');opacity:'+op+';z-index:'+(isCenter?30:10)+';">' +
+          '<div class="flip-inner '+(isCenter && flipped?'flipped':'')+'">' +
+            '<div class="face">' +
+              '<div class="art-banner" style="background:linear-gradient(135deg,'+ch.accentHex+',#0f172a);">' +
+                '<div class="meta" style="color:rgba(255,255,255,0.9);">'+(lang==='en'?ch.shortTitle.en:ch.shortTitle.bm)+' · '+c.cardNumberInChapter+'/3</div>' +
+                '<div style="display:flex;justify-content:space-between;align-items:flex-end;"><strong>#'+String(c.id).padStart(2,'0')+'</strong><span class="arabic">'+(c.arabicAccent||'')+'</span></div>' +
+              '</div>' +
+              '<div>' +
+                '<div class="meta" style="margin-top:8px;color:'+ch.accentHex+';font-weight:700;">'+(lang==='en'?c.yearTag.en:c.yearTag.bm)+' · '+(lang==='en'?c.location.en:c.location.bm)+'</div>' +
+                '<div class="title">'+(lang==='en'?c.title.en:c.title.bm)+'</div>' +
+                '<div class="desc">'+(lang==='en'?c.prompt.en:c.prompt.bm)+'</div>' +
+                (lang==='dual'?'<div class="meta">'+c.prompt.en+'</div>':'') +
+              '</div>' +
+              '<div class="meta" style="border-top:1px solid var(--border);padding-top:8px;display:flex;justify-content:space-between;"><span>Tekan untuk pusing</span><strong>Soalan</strong></div>' +
+            '</div>' +
+            '<div class="face back">' +
+              '<div>' +
+                '<div class="meta" style="color:'+ch.accentHex+';font-weight:700;">'+(lang==='en'?c.keyword.en:c.keyword.bm)+'</div>' +
+                '<div class="title">'+(lang==='en'?c.title.en:c.title.bm)+'</div>' +
+                '<div class="desc">'+(lang==='en'?c.fact.en:c.fact.bm)+'</div>' +
+                (lang==='dual'?'<div class="meta" style="margin-top:6px;">'+c.fact.en+'</div>':'') +
+                '<div class="lesson-box"><strong>'+(lang==='en'?'Lesson':'Pengajaran')+':</strong> '+(lang==='en'?c.lesson.en:c.lesson.bm)+'</div>' +
+              '</div>' +
+              '<div class="meta" style="border-top:1px solid var(--border);padding-top:8px;display:flex;justify-content:space-between;"><span>Tekan untuk balik</span><strong>Huraian</strong></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      });
+      wrap.innerHTML = html;
+      document.getElementById('cardCounter').textContent = (idx+1)+' / '+deck.length;
+    }
+
+    function flipCurrent() { flipped = !flipped; renderCarousel(); }
+    function moveCard(d) { stopSpeak(); idx = (idx + d + deck.length) % deck.length; flipped = false; renderCarousel(); }
+    function jumpCard(i) { stopSpeak(); idx = i; flipped = false; renderCarousel(); }
+
+    function toggleAuto() {
+      autoOn = !autoOn;
+      document.getElementById('btnAutoMain').textContent = autoOn ? 'Henti Auto' : 'Auto Mula';
+      document.getElementById('btnAutoMain').className = autoOn ? 'warn' : 'primary';
+      document.getElementById('btnAutoTop').textContent = autoOn ? 'Henti Auto' : 'Menu Auto';
+      document.getElementById('btnAutoTop').className = autoOn ? 'warn' : 'primary';
+      document.getElementById('autoProgWrap').classList.toggle('hidden', !autoOn);
+      clearTimeout(autoTimer);
+      stopSpeak();
+      if (autoOn) runAutoStep();
+    }
+
+    function runAutoStep() {
+      if (!autoOn) return;
+      flipped = false; renderCarousel();
+      document.getElementById('autoProgBar').style.width = '30%';
+      speakCurrent(() => {
+        if (!autoOn) return;
+        autoTimer = setTimeout(() => {
+          flipped = true; renderCarousel();
+          document.getElementById('autoProgBar').style.width = '75%';
+          speakCurrent(() => {
+            if (!autoOn) return;
+            document.getElementById('autoProgBar').style.width = '100%';
+            autoTimer = setTimeout(() => {
+              idx = (idx + 1) % deck.length;
+              runAutoStep();
+            }, 2200);
+          });
+        }, 1800);
+      });
+    }
+
+    function renderBiodata() {
+      document.getElementById('biodataGrid').innerHTML = DATA.biodata.map(b =>
+        '<div class="panel">' +
+          '<div class="meta" style="color:'+b.accentHex+';font-weight:700;">'+(lang==='en'?b.label.en:b.label.bm)+'</div>' +
+          (b.arabic?'<div class="arabic" style="color:'+b.accentHex+';margin-top:4px;">'+b.arabic+'</div>':'') +
+          '<div class="title" style="font-size:1.05rem;">'+(lang==='en'?b.value.en:b.value.bm)+'</div>' +
+          (lang==='dual'?'<div class="meta">'+b.value.en+'</div>':'') +
+          (b.note?'<div class="meta" style="margin-top:8px;">'+(lang==='en'?b.note.en:b.note.bm)+'</div>':'') +
+        '</div>'
+      ).join('');
+    }
+
+    function renderDonut(correct, wrong, total) {
+      const pct = total ? Math.round((correct/total)*100) : 0;
+      const r = 74, c = 2 * Math.PI * r;
+      const gLen = total ? (correct/total)*c : 0;
+      const rLen = total ? (wrong/total)*c : 0;
+      document.getElementById('donutMount').innerHTML =
+        '<svg width="190" height="190" viewBox="0 0 190 190" style="transform:rotate(-90deg);">' +
+          '<circle cx="95" cy="95" r="'+r+'" fill="none" stroke="#cbd5e1" stroke-width="22"/>' +
+          '<circle cx="95" cy="95" r="'+r+'" fill="none" stroke="#059669" stroke-width="22" stroke-dasharray="'+gLen+' '+c+'"/>' +
+          '<circle cx="95" cy="95" r="'+r+'" fill="none" stroke="#e11d48" stroke-width="22" stroke-dasharray="'+rLen+' '+c+'" stroke-dashoffset="'+(-gLen)+'"/>' +
+        '</svg>' +
+        '<div style="font-size:2rem;font-weight:800;margin-top:-116px;margin-bottom:68px;">'+pct+'%</div>' +
+        '<div class="meta">✓ Betul: <strong>'+correct+'</strong> · ✗ Salah: <strong>'+wrong+'</strong> · Jumlah: <strong>'+total+'</strong></div>';
+    }
+
+    function renderQuiz() {
+      const box = document.getElementById('quizBox');
+      if (qIdx >= quizList.length) {
+        box.innerHTML = '<h2>Tahniah, Kuiz Tamat!</h2><p>Skor anda: <strong>'+qCorrect+' / '+quizList.length+'</strong></p><button class="primary" onclick="resetQuiz()">Ulang Kuiz</button>';
+        renderDonut(qCorrect, qWrong, quizList.length);
+        return;
+      }
+      const q = quizList[qIdx];
+      let html = '<div class="meta">Soalan '+(qIdx+1)+' / '+quizList.length+'</div>';
+      html += '<h3 style="margin:8px 0 12px;">'+(lang==='en'?q.question.en:q.question.bm)+'</h3>';
+      if (lang==='dual') html += '<div class="meta" style="margin-bottom:10px;">'+q.question.en+'</div>';
+      q.options.forEach((opt, i) => {
+        html += '<button class="quiz-opt" id="qopt-'+i+'" onclick="pickOpt('+i+')">'+String.fromCharCode(65+i)+'. '+(lang==='en'?opt.en:opt.bm)+'</button>';
+      });
+      html += '<div id="qExp" class="hidden lesson-box"></div>';
+      box.innerHTML = html;
+      renderDonut(qCorrect, qWrong, quizList.length);
+    }
+
+    function pickOpt(i) {
+      if (qLocked) return;
+      qLocked = true;
+      const q = quizList[qIdx];
+      if (i === q.correctIndex) qCorrect++; else qWrong++;
+      q.options.forEach((_, idxOpt) => {
+        const b = document.getElementById('qopt-'+idxOpt);
+        if (idxOpt === q.correctIndex) b.classList.add('correct');
+        else if (idxOpt === i) b.classList.add('wrong');
+      });
+      const exp = document.getElementById('qExp');
+      exp.classList.remove('hidden');
+      exp.innerHTML = '<strong>'+(i===q.correctIndex?'✓ Betul!':'✗ Kurang tepat.')+'</strong> ' + t(q.explanation) + '<br/><br/><button class="primary" onclick="nextQ()">Soalan Seterusnya</button>';
+      renderDonut(qCorrect, qWrong, quizList.length);
+    }
+
+    function nextQ() { qIdx++; qLocked = false; renderQuiz(); }
+    function resetQuiz() { qIdx = 0; qCorrect = 0; qWrong = 0; qLocked = false; renderQuiz(); }
+
+    // Animated Canvas Background
+    (function(){
+      const cv = document.getElementById('bgCanvas');
+      const ctx = cv.getContext('2d');
+      let w=0, h=0, tick=0;
+      function rs(){ w = cv.width = window.innerWidth; h = cv.height = window.innerHeight; }
+      rs(); window.addEventListener('resize', rs);
+      function star(x,y,r,rot){
+        ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.beginPath();
+        for(let i=0;i<16;i++){ const rr=i%2===0?r:r*0.48, a=i*Math.PI/8; i?ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):ctx.moveTo(Math.cos(a)*rr,Math.sin(a)*rr); }
+        ctx.closePath(); ctx.stroke(); ctx.restore();
+      }
+      function loop(){
+        ctx.clearRect(0,0,w,h);
+        const dark = document.documentElement.classList.contains('dark');
+        ctx.strokeStyle = dark ? 'rgba(251,191,36,0.06)' : 'rgba(13,148,136,0.06)';
+        const sp = 140;
+        for(let y=0;y<h+sp;y+=sp){
+          for(let x=0;x<w+sp;x+=sp){
+            star(x, y, 30, Math.sin(tick*0.01 + (x+y)*0.005)*0.2);
+          }
+        }
+        tick++;
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+
+    renderChips(); renderCarousel(); renderBiodata(); renderQuiz();
+  </script>
+</body>
+</html>
